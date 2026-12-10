@@ -14,7 +14,7 @@ backups automation, rate limiting, iOS verification, pagination.
 ## Shape
 - `backend/crates/ledger`: pure domain (amounts, balanced postings, withdrawal state machine). No I/O.
 - `backend/crates/server`: Axum, SQLx, PostgreSQL. Migrations in `backend/crates/server/migrations`.
-- `apps/mobile`: Expo Router. `src/core` pure TypeScript, `src/ui` screens.
+- `apps/mobile`: Expo Router. `src/core` pure TypeScript, `src/ui` screens. English and French, by phone language.
 
 ## Rules
 - Money: integer cents (`i64` / `BIGINT`), EUR only.
