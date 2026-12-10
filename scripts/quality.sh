@@ -8,7 +8,7 @@
 #
 # Each gate runs from the component's folder, with the tools of its own stack.
 
-run_backend() { echo "==> backend (backend)"; (cd "backend" && cargo fmt --all -- --check && cargo clippy --all-targets --all-features -- -D warnings && cargo test --locked --all-features); }
+run_backend() { echo "==> backend (backend)"; (cd "backend" && cargo fmt --all -- --check && cargo clippy --all-targets --all-features -- -D warnings && sh ../scripts/with-test-db.sh cargo test --locked --all-features); }
 run_mobile() { echo "==> mobile (apps/mobile)"; (cd "apps/mobile" && npm run quality); }
 
 path_of() {
