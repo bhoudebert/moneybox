@@ -1,3 +1,5 @@
+import { isKey, t } from "./i18n.ts";
+
 export type Role = "parent" | "child";
 export type Member = { id: string; name: string; role: Role };
 export type Wallet = {
@@ -39,21 +41,9 @@ export class ApiError extends Error {
   }
 }
 
-const MESSAGES: Record<string, string> = {
-  network: "Serveur injoignable. Vérifie la connexion puis réessaie.",
-  unauthorized: "Code ou accès refusé.",
-  forbidden: "Action non autorisée.",
-  not_found: "Introuvable.",
-  insufficient_funds: "Solde disponible insuffisant.",
-  invalid_amount: "Montant invalide.",
-  invalid_text: "Texte vide ou trop long.",
-  invalid_state: "Cette demande a déjà été traitée.",
-  current_device: "Impossible de révoquer ce téléphone.",
-};
-
 export function message(error: unknown): string {
-  const code = error instanceof ApiError ? error.code : "";
-  return MESSAGES[code] ?? "Une erreur est survenue.";
+  const key = `error.${error instanceof ApiError ? error.code : "unknown"}`;
+  return t(isKey(key) ? key : "error.unknown");
 }
 
 /** Adds https:// when no scheme is given; `null` if it is not an http(s) address. */

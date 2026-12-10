@@ -20,17 +20,17 @@ async function show(role: Role) {
       <WalletScreen id="w1" newKey={() => `key-${++key}`} />
     </SessionProvider>,
   );
-  await screen.findByText("20,00 €");
+  await screen.findByText("€20.00");
 }
 
 test("a retried credit reuses its key, so the money moves once", async () => {
   await show("parent");
   post.mockRejectedValueOnce(new ApiError(0, "network")).mockResolvedValue(undefined);
 
-  await fireEvent.changeText(screen.getByLabelText("Montant (€)"), "12,50");
-  await fireEvent.press(screen.getByRole("button", { name: "Ajouter" }));
+  await fireEvent.changeText(screen.getByLabelText("Amount (€)"), "12,50");
+  await fireEvent.press(screen.getByRole("button", { name: "Add" }));
   await screen.findByRole("alert");
-  await fireEvent.press(screen.getByRole("button", { name: "Ajouter" }));
+  await fireEvent.press(screen.getByRole("button", { name: "Add" }));
 
   await waitFor(() => expect(post).toHaveBeenCalledTimes(2));
   const call = ["/v1/wallets/w1/credits", { amount: 1250, note: "" }, "key-1"];
@@ -40,10 +40,10 @@ test("a retried credit reuses its key, so the money moves once", async () => {
 test("a child asks for money and cannot add any", async () => {
   await show("child");
   post.mockResolvedValue(undefined);
-  expect(screen.queryByRole("button", { name: "Ajouter" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
 
-  await fireEvent.changeText(screen.getByLabelText("Montant (€)"), "5");
-  await fireEvent.press(screen.getByRole("button", { name: "Envoyer la demande" }));
+  await fireEvent.changeText(screen.getByLabelText("Amount (€)"), "5");
+  await fireEvent.press(screen.getByRole("button", { name: "Send request" }));
 
   await waitFor(() =>
     expect(post).toHaveBeenCalledWith(

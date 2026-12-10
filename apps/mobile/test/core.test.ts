@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ApiError, request, serverUrl } from "../src/core/api.ts";
+import { languageOfLocale, setLanguage, t } from "../src/core/i18n.ts";
 import { formatAmount, parseAmount } from "../src/core/money.ts";
 import { actionsFor } from "../src/core/withdrawals.ts";
 
@@ -11,8 +12,20 @@ test("amounts are read exactly, in cents", () => {
   for (const bad of ["", "0", "-1", "1,234", "1e3", "abc", "1000001"]) {
     assert.equal(parseAmount(bad), null, bad);
   }
+  setLanguage("fr");
   assert.equal(formatAmount(123456789), "1 234 567,89 €");
   assert.equal(formatAmount(-5), "-0,05 €");
+  setLanguage("en");
+  assert.equal(formatAmount(123456789), "€1,234,567.89");
+});
+
+test("the app speaks French to French phones, English to the others", () => {
+  assert.equal(languageOfLocale("fr-BE"), "fr");
+  assert.equal(languageOfLocale("nl-BE"), "en");
+  setLanguage("fr");
+  assert.equal(t("home.hello", { name: "Sam" }), "Bonjour Sam");
+  setLanguage("en");
+  assert.equal(t("home.hello", { name: "Sam" }), "Hello Sam");
 });
 
 test("server address", () => {

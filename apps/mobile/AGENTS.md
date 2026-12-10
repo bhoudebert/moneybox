@@ -16,7 +16,7 @@ npm run quality    # the gate: it must pass before you push
 ## Conventions
 
 - `src/core` has no React or Expo import; Node tests it (`test/`). `src/ui` holds screens, `src/app` only routes.
-- UI tests in `test/ui` (Jest). UI text is French.
+- UI tests in `test/ui` (Jest). UI text goes through `t()` (`src/core/i18n.ts`), in English and French.
 - A money request keeps its idempotency key until it succeeds or the input changes (`MoneyForm`).
 
 - Commit scope: `mobile`.

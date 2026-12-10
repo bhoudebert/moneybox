@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { message, type Action, type Withdrawal } from "../core/api.ts";
 import { formatAmount } from "../core/money.ts";
-import { ACTION_LABEL, STATUS_LABEL, actionsFor } from "../core/withdrawals.ts";
+import { t } from "../core/i18n.ts";
+import { actionsFor } from "../core/withdrawals.ts";
 import { Button, Card, ErrorText, Line, Row, Title, confirm } from "./kit.tsx";
 import { useSession } from "./session.tsx";
 
@@ -26,7 +27,7 @@ export function Requests({ items, onChange }: { items: Withdrawal[]; onChange: (
   if (!items.length) return null;
   return (
     <Card>
-      <Title>Demandes</Title>
+      <Title>{t("requests.title")}</Title>
       <ErrorText>{error}</ErrorText>
       {items.map((item) => (
         <Card key={item.id}>
@@ -34,7 +35,7 @@ export function Requests({ items, onChange }: { items: Withdrawal[]; onChange: (
             {item.name} · {formatAmount(item.amount)}
           </Line>
           <Line muted>
-            {STATUS_LABEL[item.status]}
+            {t(`status.${item.status}`)}
             {item.note ? ` · ${item.note}` : ""}
           </Line>
           <Row>
@@ -43,12 +44,16 @@ export function Requests({ items, onChange }: { items: Withdrawal[]; onChange: (
               return (
                 <Button
                   key={action}
-                  label={ACTION_LABEL[action]}
+                  label={t(`action.${action}`)}
                   quiet={action === "reject" || action === "cancel"}
                   disabled={busy}
                   onPress={
                     action === "settle"
-                      ? () => confirm(`Tu as bien payé ${formatAmount(item.amount)} ?`, run)
+                      ? () =>
+                          confirm(
+                            t("requests.paidConfirm", { amount: formatAmount(item.amount) }),
+                            run,
+                          )
                       : run
                   }
                 />

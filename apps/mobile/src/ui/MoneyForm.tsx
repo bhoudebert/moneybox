@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { message } from "../core/api.ts";
+import { t } from "../core/i18n.ts";
 import { parseAmount } from "../core/money.ts";
 import { Button, Card, ErrorText, Field, Title } from "./kit.tsx";
 
@@ -25,7 +26,7 @@ export function MoneyForm({ title, submit, send, newKey }: Props) {
 
   async function press() {
     const cents = parseAmount(amount);
-    if (cents === null) return setError("Montant invalide.");
+    if (cents === null) return setError(t("error.invalid_amount"));
     key.current ||= newKey();
     setBusy(true);
     setError("");
@@ -45,12 +46,12 @@ export function MoneyForm({ title, submit, send, newKey }: Props) {
     <Card>
       <Title>{title}</Title>
       <Field
-        label="Montant (€)"
+        label={t("form.amount")}
         value={amount}
         onChangeText={edit(setAmount)}
         keyboardType="decimal-pad"
       />
-      <Field label="Motif (facultatif)" value={note} onChangeText={edit(setNote)} maxLength={200} />
+      <Field label={t("form.note")} value={note} onChangeText={edit(setNote)} maxLength={200} />
       <ErrorText>{error}</ErrorText>
       <Button label={submit} onPress={press} disabled={busy || !amount} />
     </Card>

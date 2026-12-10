@@ -3,10 +3,12 @@ import * as SecureStore from "expo-secure-store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "../core/api.ts";
+import { languageOfLocale, setLanguage, t } from "../core/i18n.ts";
 import { SessionProvider, makeApi } from "../ui/session.tsx";
 import { Welcome } from "../ui/Welcome.tsx";
 
 const KEY = "session";
+setLanguage(languageOfLocale(new Intl.DateTimeFormat().resolvedOptions().locale));
 
 export default function Layout() {
   // undefined while reading the keystore, null when not enrolled.
@@ -43,8 +45,8 @@ export default function Layout() {
     <SessionProvider value={value}>
       <Stack screenOptions={{ contentStyle: { backgroundColor: "#f3f5f4" } }}>
         <Stack.Screen name="index" options={{ title: "Moneybox" }} />
-        <Stack.Screen name="family" options={{ title: "Famille" }} />
-        <Stack.Screen name="wallet/[id]" options={{ title: "Tirelire" }} />
+        <Stack.Screen name="family" options={{ title: t("home.family") }} />
+        <Stack.Screen name="wallet/[id]" options={{ title: t("wallet.title") }} />
       </Stack>
     </SessionProvider>
   );

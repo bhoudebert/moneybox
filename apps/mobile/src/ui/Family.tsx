@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { message, type Device, type Member, type Role } from "../core/api.ts";
+import { t } from "../core/i18n.ts";
 import { Big, Button, Card, ErrorText, Field, Line, Row, Screen, Title, confirm } from "./kit.tsx";
 import { useLoad, useSession } from "./session.tsx";
 
@@ -43,21 +44,21 @@ export function Family() {
       <ErrorText>{failure || error}</ErrorText>
       {invitation && (
         <Card>
-          <Title>Code pour {invitation.member.name}</Title>
+          <Title>{t("family.codeFor", { name: invitation.member.name })}</Title>
           <Big>{invitation.code.replace(/^(.{5})/, "$1-")}</Big>
-          <Line muted>À saisir sur son téléphone. Valable 30 minutes, une seule fois.</Line>
+          <Line muted>{t("family.codeHelp")}</Line>
         </Card>
       )}
       <Card>
-        <Title>Membres</Title>
+        <Title>{t("family.members")}</Title>
         {members.map((member) => (
           <Card key={member.id}>
             <Line>
-              {member.name} · {member.role === "parent" ? "parent" : "enfant"}
+              {member.name} · {t(`family.${member.role}`)}
             </Line>
             <Button
               quiet
-              label="Nouveau code"
+              label={t("family.newCode")}
               disabled={busy}
               onPress={() =>
                 void run(async () => {
@@ -69,35 +70,37 @@ export function Family() {
         ))}
       </Card>
       <Card>
-        <Title>Ajouter</Title>
-        <Field label="Prénom" value={name} onChangeText={setName} maxLength={50} />
+        <Title>{t("family.add")}</Title>
+        <Field label={t("family.name")} value={name} onChangeText={setName} maxLength={50} />
         <Row>
-          <Button label="Un enfant" disabled={busy || !name} onPress={() => void add("child")} />
+          <Button
+            label={t("family.aChild")}
+            disabled={busy || !name}
+            onPress={() => void add("child")}
+          />
           <Button
             quiet
-            label="Un parent"
+            label={t("family.aParent")}
             disabled={busy || !name}
-            onPress={() =>
-              confirm(`${name} aura tous les droits d'un parent.`, () => void add("parent"))
-            }
+            onPress={() => confirm(t("family.parentConfirm", { name }), () => void add("parent"))}
           />
         </Row>
       </Card>
       <Card>
-        <Title>Appareils</Title>
+        <Title>{t("family.devices")}</Title>
         {devices.map((device) => (
           <Card key={device.id}>
             <Line>
               {device.member_name} · {device.name}
-              {device.current ? " (celui-ci)" : ""}
+              {device.current ? ` ${t("family.current")}` : ""}
             </Line>
             {!device.current && (
               <Button
                 quiet
-                label="Révoquer"
+                label={t("family.revoke")}
                 disabled={busy}
                 onPress={() =>
-                  confirm(`Révoquer le téléphone de ${device.member_name} ?`, () =>
+                  confirm(t("family.revokeConfirm", { name: device.member_name }), () =>
                     run(async () => {
                       await api.post(`/v1/devices/${device.id}/revoke`);
                     }),

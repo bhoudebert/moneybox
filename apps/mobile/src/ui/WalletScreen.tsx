@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import type { Entry, Wallet } from "../core/api.ts";
+import { getLanguage, t } from "../core/i18n.ts";
 import { formatAmount } from "../core/money.ts";
 import { Big, Card, ErrorText, Line, Screen, Title } from "./kit.tsx";
 import { MoneyForm } from "./MoneyForm.tsx";
@@ -34,25 +35,28 @@ export function WalletScreen({ id, newKey }: { id: string; newKey: () => string 
         <Card>
           <Line>{wallet.name}</Line>
           <Big>{formatAmount(wallet.balance)}</Big>
-          <Line muted>Disponible : {formatAmount(wallet.available)}</Line>
+          <Line muted>{t("wallet.available", { amount: formatAmount(wallet.available) })}</Line>
         </Card>
       )}
       <MoneyForm
-        title={parent ? "Ajouter de l'argent" : "Demander de l'argent"}
-        submit={parent ? "Ajouter" : "Envoyer la demande"}
+        title={t(parent ? "wallet.add" : "wallet.ask")}
+        submit={t(parent ? "wallet.addButton" : "wallet.askButton")}
         send={send}
         newKey={newKey}
       />
       <Card>
-        <Title>Historique</Title>
+        <Title>{t("wallet.history")}</Title>
         {entries.map((entry) => (
           <Line key={entry.id}>
-            {new Date(entry.created_at).toLocaleDateString("fr-FR")} · {entry.amount > 0 ? "+" : ""}
+            {new Date(entry.created_at).toLocaleDateString(
+              getLanguage() === "fr" ? "fr-FR" : "en-GB",
+            )}{" "}
+            · {entry.amount > 0 ? "+" : ""}
             {formatAmount(entry.amount)}
             {entry.note ? ` · ${entry.note}` : ""}
           </Line>
         ))}
-        {data && !entries.length && <Line muted>Rien pour le moment.</Line>}
+        {data && !entries.length && <Line muted>{t("wallet.empty")}</Line>}
       </Card>
     </Screen>
   );

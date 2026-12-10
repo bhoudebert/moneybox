@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { message, request, serverUrl, type Member, type Session } from "../core/api.ts";
+import { t } from "../core/i18n.ts";
 import { Button, Card, ErrorText, Field, Row, Screen, Title } from "./kit.tsx";
 
 type Enrolled = { token: string; member: Member };
@@ -16,11 +17,11 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
 
   async function submit() {
     const url = serverUrl(address);
-    if (!url) return setError("Adresse du serveur invalide.");
+    if (!url) return setError(t("error.address"));
     setBusy(true);
     setError("");
     try {
-      const device_name = "Téléphone";
+      const device_name = t("common.device");
       const enrolled = creating
         ? await request<Enrolled>(url, "POST", "/v1/families", {
             body: { family_name: familyName, parent_name: parentName, device_name },
@@ -40,9 +41,9 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
   return (
     <Screen>
       <Card>
-        <Title>{creating ? "Créer une famille" : "Rejoindre avec un code"}</Title>
+        <Title>{t(creating ? "welcome.create" : "welcome.join")}</Title>
         <Field
-          label="Adresse du serveur"
+          label={t("welcome.address")}
           value={address}
           onChangeText={setAddress}
           autoCapitalize="none"
@@ -51,28 +52,37 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
         {creating ? (
           <>
             <Field
-              label="Jeton d'installation"
+              label={t("welcome.setupToken")}
               value={setupToken}
               onChangeText={setSetupToken}
               autoCapitalize="none"
               secureTextEntry
             />
-            <Field label="Nom de la famille" value={familyName} onChangeText={setFamilyName} />
-            <Field label="Ton prénom" value={parentName} onChangeText={setParentName} />
+            <Field
+              label={t("welcome.familyName")}
+              value={familyName}
+              onChangeText={setFamilyName}
+            />
+            <Field label={t("welcome.firstName")} value={parentName} onChangeText={setParentName} />
           </>
         ) : (
-          <Field label="Code" value={code} onChangeText={setCode} autoCapitalize="characters" />
+          <Field
+            label={t("welcome.code")}
+            value={code}
+            onChangeText={setCode}
+            autoCapitalize="characters"
+          />
         )}
         <ErrorText>{error}</ErrorText>
         <Button
-          label={creating ? "Créer" : "Rejoindre"}
+          label={t(creating ? "welcome.createButton" : "welcome.joinButton")}
           onPress={submit}
           disabled={busy || !ready}
         />
         <Row>
           <Button
             quiet
-            label={creating ? "J'ai un code" : "Créer une famille"}
+            label={t(creating ? "welcome.haveCode" : "welcome.create")}
             onPress={() => {
               setCreating(!creating);
               setError("");

@@ -5,8 +5,8 @@ A private, mobile-first family allowance and savings wallet.
 ## Status
 
 Early. Works: families, phones joined by code, credits, history, withdrawal requests, approval and settlement.
-Not yet: offline, notifications, recurring allowance, saving goals, corrections, backups automation. The app is in
-French. Android only has been built; iOS is untried. Vision: [docs/product/vision.md](docs/product/vision.md).
+Not yet: offline, notifications, recurring allowance, saving goals, corrections, backups automation. The app speaks
+English and French, following the phone. Android only has been built; iOS is untried. Vision: [docs/product/vision.md](docs/product/vision.md).
 
 ## Getting started
 
@@ -57,8 +57,8 @@ That APK is signed with the debug key: fine for your own phones, not for a store
 
 ## First use
 
-1. In the app, "Créer une famille": server address and `SETUP_TOKEN`. Then empty `SETUP_TOKEN` and restart.
-2. "Famille" → add a child → type the code on the child's phone.
+1. In the app, "Create a family": server address and `SETUP_TOKEN`. Then empty `SETUP_TOKEN` and restart.
+2. "Family" → add a child → type the code on the child's phone.
 
 Lost every parent phone:
 

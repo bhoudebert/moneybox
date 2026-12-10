@@ -10,6 +10,7 @@ import {
   View,
   type TextInputProps,
 } from "react-native";
+import { t } from "../core/i18n.ts";
 
 export function Screen(props: { children: ReactNode; loading?: boolean; onRefresh?: () => void }) {
   return (
@@ -89,8 +90,8 @@ export function Row({ children }: { children: ReactNode }) {
 
 export function confirm(title: string, then: () => void) {
   Alert.alert(title, undefined, [
-    { text: "Retour", style: "cancel" },
-    { text: "Confirmer", onPress: then },
+    { text: t("common.back"), style: "cancel" },
+    { text: t("common.confirm"), onPress: then },
   ]);
 }
 
