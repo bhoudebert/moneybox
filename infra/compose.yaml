@@ -1,0 +1,52 @@
+# API and PostgreSQL only. Put your own TLS reverse proxy in front of API_BIND.
+#   docker compose up -d --build
+name: moneybox
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: moneybox
+      POSTGRES_USER: moneybox_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infra/.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in infra/.env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Over TCP: the temporary server of the first start listens on the socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "moneybox_owner", "-d", "moneybox"]
+      interval: 5s
+      retries: 20
+
+  migrate:
+    build: ../backend
+    image: moneybox-api
+    command: ["migrate"]
+    environment:
+      DATABASE_URL: postgresql://moneybox_owner:${POSTGRES_PASSWORD}@db/moneybox
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: moneybox-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://moneybox_app:${APP_DB_PASSWORD}@db/moneybox
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+    ports:
+      - "${API_BIND:-127.0.0.1:8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/moneybox-server", "healthcheck"]
+      interval: 30s
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  db-data:

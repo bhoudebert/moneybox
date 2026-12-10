@@ -1,0 +1,26 @@
+# The same stack with Caddy in front (automatic TLS for DOMAIN; ports 80 and 443 must be free).
+#   docker compose -f compose.caddy.yaml up -d --build
+name: moneybox
+
+include:
+  - compose.yaml
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set it in infra/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - api
+
+volumes:
+  caddy-data:
+  caddy-config:
