@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "../core/api.ts";
 import { SessionProvider, makeApi } from "../ui/session.tsx";
 import { Welcome } from "../ui/Welcome.tsx";
@@ -29,11 +30,13 @@ export default function Layout() {
   if (session === undefined) return null;
   if (!value) {
     return (
-      <Welcome
-        onSession={(next) => {
-          void SecureStore.setItemAsync(KEY, JSON.stringify(next)).then(() => setSession(next));
-        }}
-      />
+      <SafeAreaView style={{ flex: 1, backgroundColor: "#f3f5f4" }}>
+        <Welcome
+          onSession={(next) => {
+            void SecureStore.setItemAsync(KEY, JSON.stringify(next)).then(() => setSession(next));
+          }}
+        />
+      </SafeAreaView>
     );
   }
   return (
