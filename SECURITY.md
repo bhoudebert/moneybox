@@ -8,7 +8,9 @@ remove it from the history.
 
 ## What this project reaches
 
-<!-- List the external services, files and ports the software touches, so a reviewer can judge the attack surface. -->
+One API port (loopback by default) and PostgreSQL on a private Docker network; 80/443 with Caddy. No external
+service. Secrets: `infra/.env` (database password, setup token). Phones keep a bearer token in secure storage.
+Known gaps: no rate limit, no token rotation, no automated backup.
 
 ## Reporting a vulnerability
 

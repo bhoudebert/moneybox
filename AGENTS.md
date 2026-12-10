@@ -92,8 +92,11 @@ then the edit is already done. The check above comes first.
 
 ## Code conventions
 
-<!-- Fill in the conventions that are not obvious from the code: layering, error handling,
-     naming, where things live, what must never be done. Keep it to what a newcomer would get wrong. -->
+- Money is integer cents everywhere (`i64`, `BIGINT`). Never a float.
+- A balance changes only in `backend/crates/server/src/money.rs`, in the same SQL transaction as its ledger entries.
+  The ledger is never updated or deleted.
+- Every query is scoped by the caller's `family_id`; something the caller may not see answers 404.
+- A schema change is a new file in `backend/crates/server/migrations/`; never edit a released one.
 
 - Stacks and layout: see the components table above; each component keeps its own tests next to its code.
 - Commit scopes are the component names (`feat(api): ...`), or `deps`, `docs`, `ci`, `release` for the rest.

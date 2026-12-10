@@ -4,7 +4,9 @@ A private, mobile-first family allowance and savings wallet.
 
 ## Status
 
-<!-- Experimental, beta, stable? What works, what does not yet. -->
+Early. Works: families, phones joined by code, credits, history, withdrawal requests, approval and settlement.
+Not yet: offline, notifications, recurring allowance, saving goals, corrections, backups automation. The app is in
+French. Android only has been built; iOS is untried. Vision: [docs/product/vision.md](docs/product/vision.md).
 
 ## Getting started
 
@@ -14,6 +16,7 @@ A private, mobile-first family allowance and savings wallet.
 | `mobile` | `apps/mobile` | Node.js / TypeScript | `npm run quality` |
 
 ```bash
+nix develop
 sh scripts/setup-hooks.sh
 sh scripts/quality.sh                # the gate of every component
 sh scripts/quality.sh --changed      # only the components this branch changed
@@ -28,7 +31,47 @@ sh scripts/quality.sh --changed      # only the components this branch changed
 (cd apps/mobile && npm test)   # tests
 (cd apps/mobile && npm run quality)   # gate
 ```
-<!-- A minimal example of use, with its real output. -->
+## Run the server
+
+```bash
+cd infra
+cp .env.example .env          # fill it in; secrets: openssl rand -hex 24
+docker compose up -d --build                              # API + PostgreSQL, on 127.0.0.1:8080
+docker compose -f compose.caddy.yaml up -d --build        # the same, with Caddy and TLS for DOMAIN
+```
+
+Without Caddy, point your own TLS reverse proxy at `127.0.0.1:8080`. The release app refuses plain `http`.
+Migrations run when the server starts.
+
+## Build the app
+
+```bash
+nix develop
+cd apps/mobile && npm ci
+npx expo prebuild --platform android
+(cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a)
+adb install android/app/build/outputs/apk/release/app-release.apk
+```
+
+That APK is signed with the debug key: fine for your own phones, not for a store.
+
+## First use
+
+1. In the app, "Créer une famille": server address and `SETUP_TOKEN`. Then empty `SETUP_TOKEN` and restart.
+2. "Famille" → add a child → type the code on the child's phone.
+
+Lost every parent phone:
+
+```bash
+docker compose exec api /usr/local/bin/moneybox-server members
+docker compose exec api /usr/local/bin/moneybox-server invite <member-id>
+```
+
+## Back up (not automated yet)
+
+```bash
+docker compose exec -T db pg_dump -U moneybox moneybox | gzip > moneybox-$(date +%F).sql.gz
+```
 
 ## Documentation
 

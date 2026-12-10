@@ -15,7 +15,9 @@ cargo fmt --all -- --check && cargo clippy --all-targets --all-features -- -D wa
 
 ## Conventions
 
-<!-- What a newcomer would get wrong in this component: layering, error handling, naming, what must never be done. -->
+- `crates/ledger` is pure rules (no I/O); `crates/server` applies them with SQLx and Axum.
+- Migrations run at server start. Queries are runtime-checked (`sqlx::query`), so a test must exercise each one.
+- Tests need PostgreSQL: `sh ../scripts/with-test-db.sh cargo test`.
 
 - Commit scope: `backend`.
 - Keep this component's tests next to its code; never call a paid or external service for real.

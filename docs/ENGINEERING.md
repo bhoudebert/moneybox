@@ -4,7 +4,12 @@ How Moneybox is built. Keep this page true: update it in the same pull request a
 
 ## Overview
 
-<!-- One paragraph and one diagram: what the parts are and how a request flows through them. -->
+The phone app talks HTTPS to one Rust binary (Axum), which keeps everything in PostgreSQL. The server is the only
+authority on money; the app shows what it answers.
+
+```
+phone (Expo) --HTTPS--> reverse proxy (Caddy or yours) --> moneybox-server --> PostgreSQL
+```
 
 ## Layout
 
@@ -28,7 +33,10 @@ The reasons live in [`docs/adr/`](adr/README.md). The ones that shape everything
 
 ## Rules the code enforces
 
-<!-- The rules that must always hold, and where each is enforced. A rule enforced only in a prompt or a document is a wish. -->
+- Entries of a transaction sum to zero; the ledger is immutable (triggers).
+- `0 <= reserved <= balance` per wallet (`CHECK`).
+- One settlement per withdrawal (unique `withdrawal_id`); one credit per idempotency key (unique).
+- Permissions and family isolation: every handler, covered by `crates/server/tests/api.rs`.
 
 ## Quality gate
 
@@ -36,4 +44,4 @@ The reasons live in [`docs/adr/`](adr/README.md). The ones that shape everything
 
 ## External services
 
-<!-- Each service the software calls, how it is rate-limited, cached and what happens when it fails. -->
+None yet. Expo push will be the first.

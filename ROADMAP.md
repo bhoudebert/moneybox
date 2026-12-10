@@ -5,12 +5,14 @@ when it would be used. An idea that cannot be described in those terms is not re
 
 ## Next
 
-- <!-- the next thing, and who it is for -->
+- Reversing a mistyped credit, for parents.
+- Automated encrypted backups with a tested restore, before real money is tracked.
+- Weekly or monthly allowance, with push notifications.
 
 ## Later
 
-- <!-- ideas worth keeping -->
+- Offline reading and pending requests, saving goals, QR invitations, iOS, passkeys, rate limiting.
 
 ## Not now
 
-- <!-- ideas considered and set aside, with the reason, so they are not re-proposed blindly -->
+- A separate database role for the API: set aside for a simpler setup (ADR 0004).

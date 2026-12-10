@@ -15,7 +15,9 @@ npm run quality    # the gate: it must pass before you push
 
 ## Conventions
 
-<!-- What a newcomer would get wrong in this component: layering, error handling, naming, what must never be done. -->
+- `src/core` has no React or Expo import; Node tests it (`test/`). `src/ui` holds screens, `src/app` only routes.
+- UI tests in `test/ui` (Jest). UI text is French.
+- A money request keeps its idempotency key until it succeeds or the input changes (`MoneyForm`).
 
 - Commit scope: `mobile`.
 - Keep this component's tests next to its code; never call a paid or external service for real.
