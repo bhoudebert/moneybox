@@ -23,6 +23,8 @@ The reasons live in [`docs/adr/`](adr/README.md). The ones that shape everything
 - [0001](adr/0001-record-architecture-decisions.md) Record architecture decisions
 - [0002](adr/0002-conventional-commits-and-automated-releases.md) Conventional Commits and automated releases
 - [0003](adr/0003-one-agent-instruction-file.md) One agent instruction file for every agent
+- [0004](adr/0004-rust-modular-monolith-and-sql-ledger.md) A Rust monolith with the ledger in PostgreSQL
+- [0005](adr/0005-device-tokens-from-single-use-codes.md) Device tokens from single-use codes
 
 ## Rules the code enforces
 

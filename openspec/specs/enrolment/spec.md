@@ -1,0 +1,34 @@
+# enrolment Specification
+
+## Purpose
+Phones join a family without passwords or e-mail addresses.
+
+## Requirements
+
+### Requirement: Single-use codes
+A parent SHALL add a phone with a code valid 30 minutes and usable once.
+
+#### Scenario: Code used twice
+- **WHEN** a redeemed code is sent again
+- **THEN** it is refused
+
+### Requirement: Revocation
+A parent SHALL be able to revoke a device, effective on its next request, except the device in hand.
+
+#### Scenario: Revoked phone
+- **WHEN** a revoked device calls the server
+- **THEN** it is refused
+
+### Requirement: Isolation
+A member MUST NOT see or change another family's data, and a child MUST NOT see another child's wallet.
+
+#### Scenario: Foreign wallet
+- **WHEN** a wallet id of another family is requested
+- **THEN** the answer is "not found"
+
+### Requirement: Creating a family is restricted
+Creating a family SHALL require the server's setup token.
+
+#### Scenario: No token configured
+- **WHEN** the server has no setup token
+- **THEN** no family can be created
