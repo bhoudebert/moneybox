@@ -8,39 +8,28 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_DB: moneybox
-      POSTGRES_USER: moneybox_owner
+      POSTGRES_USER: moneybox
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in infra/.env}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set it in infra/.env}
     volumes:
       - db-data:/var/lib/postgresql/data
-      - ./initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       # Over TCP: the temporary server of the first start listens on the socket only.
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "moneybox_owner", "-d", "moneybox"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "moneybox", "-d", "moneybox"]
       interval: 5s
       retries: 20
 
-  migrate:
-    build: ../backend
-    image: moneybox-api
-    command: ["migrate"]
-    environment:
-      DATABASE_URL: postgresql://moneybox_owner:${POSTGRES_PASSWORD}@db/moneybox
-    depends_on:
-      db:
-        condition: service_healthy
-
   api:
+    build: ../backend
     image: moneybox-api
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://moneybox_app:${APP_DB_PASSWORD}@db/moneybox
+      DATABASE_URL: postgresql://moneybox:${POSTGRES_PASSWORD}@db/moneybox
       SETUP_TOKEN: ${SETUP_TOKEN:-}
     ports:
       - "${API_BIND:-127.0.0.1:8080}:8080"
     depends_on:
-      migrate:
-        condition: service_completed_successfully
+      db:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "/usr/local/bin/moneybox-server", "healthcheck"]
       interval: 30s

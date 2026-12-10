@@ -28,7 +28,7 @@ backups automation, rate limiting, iOS verification, pagination.
 - Auth: single-use code (10 chars, 30 min) redeemed for a random 256-bit bearer token; only SHA-256 hashes
   are stored. Role and family are read from the database on every request.
 - Children see only their own wallet. Another family's id answers `404`.
-- PostgreSQL runtime role is neither superuser nor owner; migrations use the owner.
+- SQLx migrations run at server start, with a single database user.
 
 ## Verification
 `sh scripts/quality.sh`: ledger unit tests, API tests against a real PostgreSQL (including concurrent

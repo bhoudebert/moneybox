@@ -99,14 +99,3 @@ CREATE TRIGGER immutable BEFORE UPDATE OR DELETE ON ledger_transactions
     FOR EACH ROW EXECUTE FUNCTION ledger_is_immutable();
 CREATE TRIGGER immutable BEFORE UPDATE OR DELETE ON ledger_entries
     FOR EACH ROW EXECUTE FUNCTION ledger_is_immutable();
-
--- The runtime role (infra/initdb) is neither superuser nor owner. Absent in tests.
-DO $$
-BEGIN
-    IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'moneybox_app') THEN
-        GRANT USAGE ON SCHEMA public TO moneybox_app;
-        GRANT SELECT, INSERT ON ALL TABLES IN SCHEMA public TO moneybox_app;
-        GRANT UPDATE ON wallets, withdrawals, devices TO moneybox_app;
-        GRANT DELETE ON invitations TO moneybox_app;
-    END IF;
-END $$;

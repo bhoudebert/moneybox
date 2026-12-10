@@ -6,8 +6,7 @@ use moneybox_server::{App, MIGRATOR, family, router};
 use sqlx::PgPool;
 use tokio::signal::unix::{SignalKind, signal};
 
-const USAGE: &str =
-    "usage: moneybox-server [serve | migrate | members | invite <member-id> | healthcheck]";
+const USAGE: &str = "usage: moneybox-server [serve | members | invite <member-id> | healthcheck]";
 
 type Failure = Box<dyn std::error::Error>;
 
@@ -37,7 +36,6 @@ async fn main() -> Result<(), Failure> {
 
     match args[..] {
         [] | ["serve"] => serve(db).await?,
-        ["migrate"] => MIGRATOR.run(&db).await?,
         // Recovery when a parent has lost every phone: shell access to the server is the proof.
         ["members"] => {
             let rows: Vec<(String, String, String, String)> = sqlx::query_as(
@@ -67,6 +65,8 @@ async fn main() -> Result<(), Failure> {
 }
 
 async fn serve(db: PgPool) -> Result<(), Failure> {
+    // The schema follows the binary: pending migrations are applied before listening.
+    MIGRATOR.run(&db).await?;
     let setup_token = std::env::var("SETUP_TOKEN").ok().filter(|t| !t.is_empty());
     if setup_token.as_ref().is_some_and(|t| t.len() < 16) {
         return Err("SETUP_TOKEN must be at least 16 characters".into());
