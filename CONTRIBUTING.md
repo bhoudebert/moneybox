@@ -81,7 +81,7 @@ flowchart TD
 | ------------ | ------------------------------------------------------------------------ | ------------------------------------------------------- |
 | `git commit` | commit-msg: Conventional Commits. | `--no-verify`, or no hooks installed yet                |
 | `git push`   | pre-push: `sh scripts/quality.sh`. | `--no-verify`, `SKIP_PRE_PUSH=1`, or no hooks installed |
-| Pull request | CI: the quality gate, the PR title. | **No.** Required checks on `main`; only an administrator can merge past them. |
+| Pull request | CI: the quality gate, the PR title, CodeQL. | **No.** Required checks on `main`; only an administrator can merge past them. |
 | Merge        | GitHub merges when the required checks are green. A person reads the pull request. | Administrators                                |
 
 A git hook is a convenience on one machine: it can be skipped, and a fresh clone has none until

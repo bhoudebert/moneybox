@@ -14,7 +14,7 @@
     "owner": "bhoudebert",
     "repo": "moneybox",
     "license": "Proprietary",
-    "codeql": false,
+    "codeql": true,
     "nix": true,
     "spec_driven": false,
     "release_please": true,
@@ -50,7 +50,7 @@
     ".github/instructions/backend.instructions.md": "adcd4a99e48b8bc82de703919db8209209aa14fc3eec1a4f3703d3e5a8e79726",
     ".github/instructions/mobile.instructions.md": "70a1bd0cbc35c7b69cfd9242b684ca254d1336083abd9fffbd1d36c90002db9f",
     "README.md": "3f54b05bfb47c96d9e545a3251a8a50fc1cd0ab3d175f2ea71f55d2de5b447ff",
-    "CONTRIBUTING.md": "1fd15b353d978644efe187cf772a95155b204ce41850dab4ec03c6c2c6f8d79f",
+    "CONTRIBUTING.md": "2a85ca8c0dbb57e432b4110a07b76b67859a131286973eddbb82406d52a48ced",
     "SECURITY.md": "c502c4bd65d24cacf784fc0a44204c9d5b8641174a04c879b68f1fbada155816",
     "SUPPORT.md": "cf62a580a67f41b7df66241b23c1b6cd683254d2652cc424e95b9b3800c90599",
     "CODE_OF_CONDUCT.md": "e1aad9e17bb91e420a7c29a0b8d739e8cd3de7236e5f83fab3514b50984191d7",
@@ -84,6 +84,8 @@
     "scripts/setup-hooks.sh": "cd17a4761b334378e046aceca36c53ba40cce51eb7ccf9b317890310cb8305f3",
     "scripts/quality.sh": "ac406148a8947efbaab0ab8d9af3b56eb252eac33a07070824817b534a2c8614",
     "flake.nix": "e39a1c8de86f073940f83d1826e6450c69b1995a6e35d122c719573468ffb4d8",
-    ".envrc": "1d26c74fd25a4c3dbb09e029fc609588da499fd4af2a41c88f6316c7f8c54cf1"
-  }
+    ".envrc": "1d26c74fd25a4c3dbb09e029fc609588da499fd4af2a41c88f6316c7f8c54cf1",
+    ".github/workflows/codeql.yml": "c8b6c9eacadcbe3ed0dba5c4ce65d543dfe6e96d5551d18aaea9b8196cb87f7b"
+  },
+  "upgradedAt": "2026-12-10T21:48:34.131Z"
 }
