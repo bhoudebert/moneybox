@@ -29,7 +29,7 @@ export type Withdrawal = {
   created_at: string;
 };
 export type Device = { id: string; name: string; member_name: string; current: boolean };
-export type Session = { url: string; token: string; member: Member };
+export type Session = { token: string; member: Member };
 
 export class ApiError extends Error {
   readonly status: number;
@@ -44,13 +44,6 @@ export class ApiError extends Error {
 export function message(error: unknown): string {
   const key = `error.${error instanceof ApiError ? error.code : "unknown"}`;
   return t(isKey(key) ? key : "error.unknown");
-}
-
-/** Adds https:// when no scheme is given; `null` if it is not an http(s) address. */
-export function serverUrl(input: string): string | null {
-  const text = input.trim().replace(/\/+$/, "");
-  const url = /^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : `https://${text}`;
-  return /^https?:\/\/[^\s/?#@]+(\/[^\s?#]*)?$/i.test(url) ? url : null;
 }
 
 type Options = {

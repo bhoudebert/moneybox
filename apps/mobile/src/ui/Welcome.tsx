@@ -1,69 +1,116 @@
-import { useState } from "react";
-import { message, request, serverUrl, type Member, type Session } from "../core/api.ts";
+import { useEffect, useState } from "react";
+import { BackHandler, KeyboardAvoidingView, ScrollView, StyleSheet, View } from "react-native";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { message, request, type Session } from "../core/api.ts";
 import { t } from "../core/i18n.ts";
-import { Button, Card, ErrorText, Field, Row, Screen, Title } from "./kit.tsx";
+import { CoinDrop } from "./CoinDrop.tsx";
+import { API_URL } from "./config.ts";
+import { Body, Button, Display, ErrorText, Field, Heading, Screen, TopBar } from "./kit.tsx";
+import { color } from "./theme.ts";
 
-type Enrolled = { token: string; member: Member };
+type Step = "start" | "create" | "join";
 
 export function Welcome({ onSession }: { onSession: (session: Session) => void }) {
-  const [creating, setCreating] = useState(false);
-  const [address, setAddress] = useState("");
+  const [step, setStep] = useState<Step>("start");
   const [code, setCode] = useState("");
-  const [setupToken, setSetupToken] = useState("");
   const [familyName, setFamilyName] = useState("");
   const [parentName, setParentName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const insets = useSafeAreaInsets();
+
+  const go = (next: Step) => {
+    setStep(next);
+    setError("");
+  };
+
+  // The hardware back button returns to the first step instead of leaving the app.
+  useEffect(() => {
+    if (step === "start") return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      setStep("start");
+      setError("");
+      return true;
+    });
+    return () => subscription.remove();
+  }, [step]);
 
   async function submit() {
-    const url = serverUrl(address);
-    if (!url) return setError(t("error.address"));
     setBusy(true);
     setError("");
     try {
       const device_name = t("common.device");
-      const enrolled = creating
-        ? await request<Enrolled>(url, "POST", "/v1/families", {
-            body: { family_name: familyName, parent_name: parentName, device_name },
-            headers: { "x-setup-token": setupToken.trim() },
-          })
-        : await request<Enrolled>(url, "POST", "/v1/invitations/redeem", {
-            body: { code, device_name },
-          });
-      onSession({ url, ...enrolled });
+      const session =
+        step === "create"
+          ? await request<Session>(API_URL, "POST", "/v1/families", {
+              body: { family_name: familyName, parent_name: parentName, device_name },
+            })
+          : await request<Session>(API_URL, "POST", "/v1/invitations/redeem", {
+              body: { code, device_name },
+            });
+      onSession(session);
     } catch (e) {
       setError(message(e));
       setBusy(false);
     }
   }
 
-  const ready = address && (creating ? setupToken && familyName && parentName : code);
+  if (step === "start") {
+    return (
+      <View style={[styles.start, { paddingTop: insets.top, paddingBottom: insets.bottom + 20 }]}>
+        <StatusBar style="light" />
+        <ScrollView contentContainerStyle={styles.brand}>
+          <CoinDrop />
+          <Display light>Moneybox</Display>
+          <Body light style={styles.center}>
+            {t("welcome.tagline")}
+          </Body>
+        </ScrollView>
+        <View style={styles.actions}>
+          <Button tone="gold" label={t("welcome.create")} onPress={() => go("create")} />
+          <Button tone="ghost" label={t("welcome.join")} onPress={() => go("join")} />
+        </View>
+      </View>
+    );
+  }
+
+  const creating = step === "create";
+  const ready = creating ? familyName.trim() && parentName.trim() : code.trim();
   return (
-    <Screen>
-      <Card>
-        <Title>{t(creating ? "welcome.create" : "welcome.join")}</Title>
-        <Field
-          label={t("welcome.address")}
-          value={address}
-          onChangeText={setAddress}
-          autoCapitalize="none"
-          keyboardType="url"
-        />
+    <KeyboardAvoidingView behavior="padding" style={styles.flex}>
+      <Screen
+        header={
+          <>
+            <TopBar onBack={() => go("start")} />
+            <Heading light>{t(creating ? "welcome.create" : "welcome.join")}</Heading>
+            <Body light>{t(creating ? "welcome.createHelp" : "welcome.joinHelp")}</Body>
+          </>
+        }
+        footer={
+          <Button
+            label={t(creating ? "welcome.createButton" : "welcome.joinButton")}
+            onPress={submit}
+            disabled={busy || !ready}
+          />
+        }
+      >
+        <ErrorText>{error}</ErrorText>
         {creating ? (
           <>
-            <Field
-              label={t("welcome.setupToken")}
-              value={setupToken}
-              onChangeText={setSetupToken}
-              autoCapitalize="none"
-              secureTextEntry
-            />
             <Field
               label={t("welcome.familyName")}
               value={familyName}
               onChangeText={setFamilyName}
+              maxLength={50}
+              autoFocus
             />
-            <Field label={t("welcome.firstName")} value={parentName} onChangeText={setParentName} />
+            <Field
+              label={t("welcome.firstName")}
+              value={parentName}
+              onChangeText={setParentName}
+              maxLength={50}
+            />
           </>
         ) : (
           <Field
@@ -71,25 +118,21 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
             value={code}
             onChangeText={setCode}
             autoCapitalize="characters"
+            maxLength={11}
+            style={styles.code}
+            autoFocus
           />
         )}
-        <ErrorText>{error}</ErrorText>
-        <Button
-          label={t(creating ? "welcome.createButton" : "welcome.joinButton")}
-          onPress={submit}
-          disabled={busy || !ready}
-        />
-        <Row>
-          <Button
-            quiet
-            label={t(creating ? "welcome.haveCode" : "welcome.create")}
-            onPress={() => {
-              setCreating(!creating);
-              setError("");
-            }}
-          />
-        </Row>
-      </Card>
-    </Screen>
+      </Screen>
+    </KeyboardAvoidingView>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  start: { flex: 1, backgroundColor: color.plum, paddingHorizontal: 24 },
+  brand: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 12 },
+  center: { textAlign: "center", maxWidth: 280 },
+  actions: { gap: 12 },
+  code: { fontSize: 28, letterSpacing: 4, textAlign: "center", minHeight: 72 },
+});

@@ -6,8 +6,32 @@
     "version": "0.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    "ios": { "bundleIdentifier": "com.bhoudebert.moneybox", "supportsTablet": true },
-    "android": { "package": "com.bhoudebert.moneybox", "allowBackup": false },
-    "plugins": ["expo-router", "expo-secure-store", "expo-status-bar", "expo-splash-screen"]
+    "ios": {
+      "bundleIdentifier": "com.bhoudebert.moneybox",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.bhoudebert.moneybox",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#2B1B4E",
+        "foregroundImage": "./assets/mark.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#2B1B4E",
+          "image": "./assets/mark.png",
+          "imageWidth": 220
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

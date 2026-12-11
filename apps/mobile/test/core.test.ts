@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ApiError, request, serverUrl } from "../src/core/api.ts";
+import { ApiError, request } from "../src/core/api.ts";
 import { languageOfLocale, setLanguage, t } from "../src/core/i18n.ts";
 import { formatAmount, parseAmount } from "../src/core/money.ts";
 import { actionsFor } from "../src/core/withdrawals.ts";
@@ -23,16 +23,9 @@ test("the app speaks French to French phones, English to the others", () => {
   assert.equal(languageOfLocale("fr-BE"), "fr");
   assert.equal(languageOfLocale("nl-BE"), "en");
   setLanguage("fr");
-  assert.equal(t("home.hello", { name: "Sam" }), "Bonjour Sam");
+  assert.equal(t("home.hello", { name: "Sam" }), "Salut Sam");
   setLanguage("en");
-  assert.equal(t("home.hello", { name: "Sam" }), "Hello Sam");
-});
-
-test("server address", () => {
-  assert.equal(serverUrl("money.example.org/"), "https://money.example.org");
-  assert.equal(serverUrl("http://192.168.1.10:8080"), "http://192.168.1.10:8080");
-  assert.equal(serverUrl("ftp://x"), null);
-  assert.equal(serverUrl("https://me@evil.test"), null);
+  assert.equal(t("home.hello", { name: "Sam" }), "Hi Sam");
 });
 
 test("a request sends the token and reports the server's error code", async () => {

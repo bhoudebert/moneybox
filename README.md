@@ -35,7 +35,7 @@ sh scripts/quality.sh --changed      # only the components this branch changed
 
 ```bash
 cd infra
-cp .env.example .env          # fill it in; secrets: openssl rand -hex 24
+cp .env.example .env          # set POSTGRES_PASSWORD: openssl rand -hex 24
 docker compose up -d --build                              # API + PostgreSQL, on 127.0.0.1:8080
 docker compose -f compose.caddy.yaml up -d --build        # the same, with Caddy and TLS for DOMAIN
 ```
@@ -43,22 +43,31 @@ docker compose -f compose.caddy.yaml up -d --build        # the same, with Caddy
 Without Caddy, point your own TLS reverse proxy at `127.0.0.1:8080`. The release app refuses plain `http`.
 Migrations run when the server starts.
 
-## Build the app
+## Develop on a phone
 
 ```bash
 nix develop
+(cd infra && docker compose up -d --build)     # the API on localhost:8080
 cd apps/mobile && npm ci
-npx expo prebuild --platform android
-(cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a)
-adb install android/app/build/outputs/apk/release/app-release.apk
+npm run android                                # first time: builds and installs the dev client
+npm start                                      # afterwards: Metro only
 ```
 
-That APK is signed with the debug key: fine for your own phones, not for a store.
+Both commands run `adb reverse`, so the phone reaches this computer as `localhost`.
+
+## Build a release
+
+```bash
+cd apps/mobile
+EXPO_PUBLIC_API_URL=https://your.server npm run build:android
+```
+
+The server address is fixed in the app at build time. The APK is signed with the debug key: fine for your own phones,
+not for a store.
 
 ## First use
 
-1. In the app, "Create a family": server address and `SETUP_TOKEN`. Then empty `SETUP_TOKEN` and restart.
-2. "Family" → add a child → type the code on the child's phone.
+"Create a family", then Family → Add someone, and type the code on their phone with "Join a family".
 
 Lost every parent phone:
 

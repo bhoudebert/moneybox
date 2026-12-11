@@ -1,6 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { createContext, useCallback, useContext, useState } from "react";
 import { ApiError, message, request, type Session } from "../core/api.ts";
+import { API_URL } from "./config.ts";
 
 type Api = {
   get: <T>(path: string) => Promise<T>;
@@ -19,7 +20,7 @@ export function useSession(): Value {
 }
 
 /** A revoked device is signed out by the first refusal. */
-export function makeApi({ url, token }: Session, signOut: () => void): Api {
+export function makeApi({ token }: Session, signOut: () => void): Api {
   const call = async <T,>(
     method: "GET" | "POST",
     path: string,
@@ -28,7 +29,7 @@ export function makeApi({ url, token }: Session, signOut: () => void): Api {
   ): Promise<T> => {
     try {
       const headers: Record<string, string> = key ? { "idempotency-key": key } : {};
-      return await request<T>(url, method, path, { token, body, headers });
+      return await request<T>(API_URL, method, path, { token, body, headers });
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) signOut();
       throw error;

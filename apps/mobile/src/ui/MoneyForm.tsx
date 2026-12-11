@@ -1,18 +1,19 @@
 import { useRef, useState } from "react";
+import { StyleSheet } from "react-native";
 import { message } from "../core/api.ts";
 import { t } from "../core/i18n.ts";
 import { parseAmount } from "../core/money.ts";
-import { Button, Card, ErrorText, Field, Title } from "./kit.tsx";
+import { Button, ErrorText, Field } from "./kit.tsx";
+import { font } from "./theme.ts";
 
 type Props = {
-  title: string;
   submit: string;
   /** Called with the same key for every retry of the same input, so money moves once. */
   send: (amount: number, note: string, key: string) => Promise<void>;
   newKey: () => string;
 };
 
-export function MoneyForm({ title, submit, send, newKey }: Props) {
+export function MoneyForm({ submit, send, newKey }: Props) {
   const [amount, setAmount] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -43,17 +44,22 @@ export function MoneyForm({ title, submit, send, newKey }: Props) {
   }
 
   return (
-    <Card>
-      <Title>{title}</Title>
+    <>
       <Field
         label={t("form.amount")}
         value={amount}
         onChangeText={edit(setAmount)}
         keyboardType="decimal-pad"
+        style={styles.amount}
+        autoFocus
       />
       <Field label={t("form.note")} value={note} onChangeText={edit(setNote)} maxLength={200} />
       <ErrorText>{error}</ErrorText>
       <Button label={submit} onPress={press} disabled={busy || !amount} />
-    </Card>
+    </>
   );
 }
+
+const styles = StyleSheet.create({
+  amount: { fontFamily: font.display, fontSize: 36, textAlign: "center", minHeight: 80 },
+});

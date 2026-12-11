@@ -1,17 +1,56 @@
 import { useCallback } from "react";
-import { Pressable } from "react-native";
+import { StyleSheet, View } from "react-native";
 import type { Wallet, Withdrawal } from "../core/api.ts";
 import { t } from "../core/i18n.ts";
 import { formatAmount } from "../core/money.ts";
-import { Big, Button, Card, ErrorText, Line, Screen, Title } from "./kit.tsx";
+import {
+  Avatar,
+  Body,
+  Button,
+  Display,
+  ErrorText,
+  Heading,
+  Icon,
+  IconButton,
+  ListRow,
+  Panel,
+  Screen,
+  Strong,
+  TopBar,
+} from "./kit.tsx";
 import { Requests } from "./Requests.tsx";
 import { useLoad, useSession } from "./session.tsx";
+import { color } from "./theme.ts";
+import { WalletScreen } from "./WalletScreen.tsx";
 
-type Props = { openWallet: (id: string) => void; openFamily: () => void };
+type Props = { openWallet: (id: string) => void; openFamily: () => void; newKey: () => string };
 
-export function Home({ openWallet, openFamily }: Props) {
+/** A child has one moneybox, so it is their home; a parent sees all of them. */
+export function Home(props: Props) {
+  const { session } = useSession();
+  return session.member.role === "parent" ? (
+    <ParentHome {...props} />
+  ) : (
+    <ChildHome newKey={props.newKey} />
+  );
+}
+
+function ChildHome({ newKey }: { newKey: () => string }) {
+  const { api } = useSession();
+  const { data, error, loading, reload } = useLoad(
+    useCallback(() => api.get<Wallet[]>("/v1/wallets"), [api]),
+  );
+  const wallet = data?.[0];
+  if (wallet) return <WalletScreen id={wallet.id} newKey={newKey} />;
+  return (
+    <Screen loading={loading} onRefresh={reload}>
+      <ErrorText>{error}</ErrorText>
+    </Screen>
+  );
+}
+
+function ParentHome({ openWallet, openFamily }: Props) {
   const { session, api } = useSession();
-  const parent = session.member.role === "parent";
   const { data, error, loading, reload } = useLoad(
     useCallback(
       () =>
@@ -20,25 +59,65 @@ export function Home({ openWallet, openFamily }: Props) {
     ),
   );
   const [wallets = [], requests = []] = data ?? [];
+  const owed = wallets.reduce((sum, w) => sum + w.balance, 0);
 
   return (
-    <Screen loading={loading} onRefresh={reload}>
-      <Title>{t("home.hello", { name: session.member.name })}</Title>
+    <Screen
+      loading={loading}
+      onRefresh={reload}
+      header={
+        <>
+          <TopBar
+            right={
+              <IconButton onPlum icon="people" label={t("home.family")} onPress={openFamily} />
+            }
+          />
+          <Heading light>{t("home.hello", { name: session.member.name })}</Heading>
+          <Body light>{t("home.owed")}</Body>
+          <Display light>{data ? formatAmount(owed) : " "}</Display>
+        </>
+      }
+    >
       <ErrorText>{error}</ErrorText>
-      {wallets.map((wallet) => (
-        <Pressable key={wallet.id} accessibilityRole="button" onPress={() => openWallet(wallet.id)}>
-          <Card>
-            <Line>{parent ? wallet.name : t("home.myMoney")}</Line>
-            <Big>{formatAmount(wallet.balance)}</Big>
-            {wallet.reserved > 0 && (
-              <Line muted>{t("wallet.available", { amount: formatAmount(wallet.available) })}</Line>
-            )}
-          </Card>
-        </Pressable>
-      ))}
-      {data && !wallets.length && <Line muted>{t("home.addChild")}</Line>}
       <Requests items={requests} onChange={reload} />
-      {parent && <Button quiet label={t("home.family")} onPress={openFamily} />}
+      {wallets.length > 0 && (
+        <View style={styles.section}>
+          <Heading>{t("home.children")}</Heading>
+          <Panel>
+            {wallets.map((wallet) => (
+              <ListRow
+                key={wallet.id}
+                left={<Avatar name={wallet.name} />}
+                title={wallet.name}
+                detail={
+                  wallet.reserved > 0
+                    ? t("wallet.available", { amount: formatAmount(wallet.available) })
+                    : undefined
+                }
+                right={
+                  <View style={styles.right}>
+                    <Strong>{formatAmount(wallet.balance)}</Strong>
+                    <Icon name="chevron-forward" size={18} color={color.muted} />
+                  </View>
+                }
+                onPress={() => openWallet(wallet.id)}
+              />
+            ))}
+          </Panel>
+        </View>
+      )}
+      {data && !wallets.length && (
+        <View style={styles.section}>
+          <Heading>{t("home.noChild")}</Heading>
+          <Body>{t("home.noChildHelp")}</Body>
+          <Button tone="gold" icon="person-add" label={t("home.addChild")} onPress={openFamily} />
+        </View>
+      )}
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  section: { gap: 12 },
+  right: { flexDirection: "row", alignItems: "center", gap: 8 },
+});
