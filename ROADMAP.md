@@ -11,7 +11,7 @@ when it would be used. An idea that cannot be described in those terms is not re
 
 ## Later
 
-- Offline reading and pending requests, saving goals, QR invitations, iOS, passkeys, rate limiting.
+- Offline reading and pending requests, saving goals, iOS, passkeys, rate limiting.
 
 ## Not now
 

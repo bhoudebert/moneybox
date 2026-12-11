@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ApiError, request } from "../src/core/api.ts";
 import { languageOfLocale, setLanguage, t } from "../src/core/i18n.ts";
+import { codeFromQr, inviteQr } from "../src/core/invite.ts";
 import { formatAmount, parseAmount } from "../src/core/money.ts";
 import { actionsFor } from "../src/core/withdrawals.ts";
 
@@ -52,4 +53,16 @@ test("only a parent decides", () => {
   assert.deepEqual(actionsFor("requested", "child"), ["cancel"]);
   assert.deepEqual(actionsFor("approved", "parent"), ["settle", "cancel"]);
   assert.deepEqual(actionsFor("settled", "parent"), []);
+});
+
+test("only a Moneybox QR code gives an invitation", () => {
+  assert.equal(codeFromQr(inviteQr("KXFBSVDKGK")), "KXFBSVDKGK");
+  for (const other of [
+    "https://evil.test",
+    "KXFBSVDKGK",
+    "moneybox:short",
+    "moneybox:KXFBSVDKGK1",
+  ]) {
+    assert.equal(codeFromQr(other), null, other);
+  }
 });

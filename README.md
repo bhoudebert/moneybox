@@ -67,7 +67,7 @@ not for a store.
 
 ## First use
 
-"Create a family", then Family → Add someone, and type the code on their phone with "Join a family".
+"Create a family", then Family → Add someone, then on their phone "Join a family" and scan the QR code, or type the code.
 
 Lost every parent phone:
 

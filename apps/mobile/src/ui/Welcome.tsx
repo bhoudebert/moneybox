@@ -7,6 +7,7 @@ import { t } from "../core/i18n.ts";
 import { CoinDrop } from "./CoinDrop.tsx";
 import { API_URL } from "./config.ts";
 import { Body, Button, Display, ErrorText, Field, Heading, Screen, TopBar } from "./kit.tsx";
+import { Scanner } from "./Scanner.tsx";
 import { color } from "./theme.ts";
 
 type Step = "start" | "create" | "join";
@@ -18,6 +19,7 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
   const [parentName, setParentName] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
   const insets = useSafeAreaInsets();
 
   const go = (next: Step) => {
@@ -36,7 +38,7 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
     return () => subscription.remove();
   }, [step]);
 
-  async function submit() {
+  async function submit(scanned?: string) {
     setBusy(true);
     setError("");
     try {
@@ -47,7 +49,7 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
               body: { family_name: familyName, parent_name: parentName, device_name },
             })
           : await request<Session>(API_URL, "POST", "/v1/invitations/redeem", {
-              body: { code, device_name },
+              body: { code: scanned ?? code, device_name },
             });
       onSession(session);
     } catch (e) {
@@ -90,7 +92,7 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
         footer={
           <Button
             label={t(creating ? "welcome.createButton" : "welcome.joinButton")}
-            onPress={submit}
+            onPress={() => void submit()}
             disabled={busy || !ready}
           />
         }
@@ -113,17 +115,35 @@ export function Welcome({ onSession }: { onSession: (session: Session) => void }
             />
           </>
         ) : (
-          <Field
-            label={t("welcome.code")}
-            value={code}
-            onChangeText={setCode}
-            autoCapitalize="characters"
-            maxLength={11}
-            style={styles.code}
-            autoFocus
-          />
+          <>
+            <Button
+              tone="gold"
+              icon="qr-code-outline"
+              label={t("welcome.scan")}
+              disabled={busy}
+              onPress={() => setScanning(true)}
+            />
+            <Field
+              label={t("welcome.code")}
+              value={code}
+              onChangeText={setCode}
+              autoCapitalize="characters"
+              maxLength={11}
+              style={styles.code}
+            />
+          </>
         )}
       </Screen>
+      {scanning && (
+        <Scanner
+          onClose={() => setScanning(false)}
+          onCode={(scanned) => {
+            setScanning(false);
+            setCode(scanned);
+            void submit(scanned);
+          }}
+        />
+      )}
     </KeyboardAvoidingView>
   );
 }

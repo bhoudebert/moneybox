@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Share, StyleSheet, View } from "react-native";
 import { message, type Device, type Member, type Role } from "../core/api.ts";
 import { t } from "../core/i18n.ts";
+import { inviteQr } from "../core/invite.ts";
 import {
   Avatar,
   Body,
@@ -19,6 +20,7 @@ import {
   TopBar,
   confirm,
 } from "./kit.tsx";
+import { QrCode } from "./QrCode.tsx";
 import { useLoad, useSession } from "./session.tsx";
 import { color } from "./theme.ts";
 
@@ -167,6 +169,12 @@ export function Family({ onBack }: { onBack: () => void }) {
         open={!!invitation}
         onClose={() => setInvitation(undefined)}
       >
+        {invitation && (
+          <QrCode
+            value={inviteQr(invitation.code)}
+            label={t("family.qr", { name: invitation.member.name })}
+          />
+        )}
         <Display style={styles.code}>{code}</Display>
         <Body style={styles.center}>{t("family.codeHelp")}</Body>
         <Button
@@ -182,6 +190,6 @@ export function Family({ onBack }: { onBack: () => void }) {
 
 const styles = StyleSheet.create({
   section: { gap: 12 },
-  code: { fontSize: 40, textAlign: "center", letterSpacing: 2 },
+  code: { fontSize: 30, lineHeight: 38, textAlign: "center", letterSpacing: 2 },
   center: { textAlign: "center" },
 });

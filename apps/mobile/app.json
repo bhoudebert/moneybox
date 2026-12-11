@@ -30,6 +30,14 @@
           "image": "./assets/mark.png",
           "imageWidth": 220
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Moneybox uses the camera to scan a family QR code.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
       ]
     ],
     "icon": "./assets/icon.png"

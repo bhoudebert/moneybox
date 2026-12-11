@@ -3,12 +3,12 @@
 Source: `docs/product/vision.md`. Chosen scope: option A (vertical slice).
 
 ## In
-Create family (open, rate limited), enrol devices with one-time codes, add children and a second parent,
+Create family (open, rate limited), enrol devices with one-time codes (typed or scanned as QR), add children and a second parent,
 credit a wallet, balance and history, withdrawal request, approve, settle, reject, cancel, revoke a device,
 recover a parent from the server CLI, two compose files (with and without Caddy), Android-first Expo app.
 
 ## Out (later specs)
-Offline cache and sync, push, recurring allowance, saving goals, accounting corrections, QR codes, passkeys,
+Offline cache and sync, push, recurring allowance, saving goals, accounting corrections, passkeys,
 backups automation, per-client rate limiting, iOS verification, pagination.
 
 ## Shape

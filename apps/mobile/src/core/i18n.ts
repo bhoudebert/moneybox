@@ -56,7 +56,8 @@ const en = {
   "requests.paidConfirm": "Did you give {amount} to {name}?",
   "family.title": "Family",
   "family.codeFor": "Code for {name}",
-  "family.codeHelp": "Type it on their phone within 30 minutes. It works once.",
+  "family.codeHelp":
+    "On their phone: “Join a family”, then scan it or type the code. 30 minutes, one use.",
   "family.share": "Share code",
   "family.shareText": "Your Moneybox code: {code}",
   "family.members": "Members",
@@ -72,6 +73,11 @@ const en = {
   "family.current": "This phone",
   "family.revoke": "Remove {name}’s phone",
   "family.revokeConfirm": "Remove {name}’s phone?",
+  "welcome.scan": "Scan a QR code",
+  "scan.hint": "Point at the QR code on the parent’s phone.",
+  "scan.wrong": "This isn’t a Moneybox code.",
+  "scan.denied": "Allow the camera in the phone’s settings, or type the code instead.",
+  "family.qr": "QR code for {name}",
 };
 
 export type Key = keyof typeof en;
@@ -135,7 +141,8 @@ const fr: Record<Key, string> = {
   "requests.paidConfirm": "Tu as bien donné {amount} à {name} ?",
   "family.title": "Famille",
   "family.codeFor": "Code pour {name}",
-  "family.codeHelp": "À saisir sur son téléphone dans les 30 minutes. Il sert une seule fois.",
+  "family.codeHelp":
+    "Sur son téléphone : « Rejoindre une famille », puis scanner ou saisir le code. 30 minutes, une seule fois.",
   "family.share": "Partager le code",
   "family.shareText": "Ton code Moneybox : {code}",
   "family.members": "Membres",
@@ -151,6 +158,11 @@ const fr: Record<Key, string> = {
   "family.current": "Ce téléphone",
   "family.revoke": "Retirer le téléphone de {name}",
   "family.revokeConfirm": "Retirer le téléphone de {name} ?",
+  "welcome.scan": "Scanner un QR code",
+  "scan.hint": "Vise le QR code sur le téléphone du parent.",
+  "scan.wrong": "Ce n’est pas un code Moneybox.",
+  "scan.denied": "Autorise l’appareil photo dans les réglages du téléphone, ou saisis le code.",
+  "family.qr": "QR code pour {name}",
 };
 
 const TABLES = { en, fr };
