@@ -3,13 +3,13 @@
 Source: `docs/product/vision.md`. Chosen scope: option A (vertical slice).
 
 ## In
-Create family (guarded by a setup token), enrol devices with one-time codes, add children and a second parent,
+Create family (open, rate limited), enrol devices with one-time codes, add children and a second parent,
 credit a wallet, balance and history, withdrawal request, approve, settle, reject, cancel, revoke a device,
 recover a parent from the server CLI, two compose files (with and without Caddy), Android-first Expo app.
 
 ## Out (later specs)
 Offline cache and sync, push, recurring allowance, saving goals, accounting corrections, QR codes, passkeys,
-backups automation, rate limiting, iOS verification, pagination.
+backups automation, per-client rate limiting, iOS verification, pagination.
 
 ## Shape
 - `backend/crates/ledger`: pure domain (amounts, balanced postings, withdrawal state machine). No I/O.

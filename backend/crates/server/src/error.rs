@@ -10,6 +10,8 @@ pub const UNAUTHORIZED: Error = Error(StatusCode::UNAUTHORIZED, "unauthorized");
 pub const FORBIDDEN: Error = Error(StatusCode::FORBIDDEN, "forbidden");
 pub const NOT_FOUND: Error = Error(StatusCode::NOT_FOUND, "not_found");
 
+pub const TOO_MANY: Error = Error(StatusCode::TOO_MANY_REQUESTS, "too_many_requests");
+
 pub fn invalid(code: &'static str) -> Error {
     Error(StatusCode::BAD_REQUEST, code)
 }

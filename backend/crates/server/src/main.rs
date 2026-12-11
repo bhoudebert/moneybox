@@ -67,14 +67,10 @@ async fn main() -> Result<(), Failure> {
 async fn serve(db: PgPool) -> Result<(), Failure> {
     // The schema follows the binary: pending migrations are applied before listening.
     MIGRATOR.run(&db).await?;
-    let setup_token = std::env::var("SETUP_TOKEN").ok().filter(|t| !t.is_empty());
-    if setup_token.as_ref().is_some_and(|t| t.len() < 16) {
-        return Err("SETUP_TOKEN must be at least 16 characters".into());
-    }
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port())).await?;
     tracing::info!(address = %listener.local_addr()?, "listening");
     let mut terminate = signal(SignalKind::terminate())?;
-    axum::serve(listener, router(App { db, setup_token }))
+    axum::serve(listener, router(App::new(db)))
         .with_graceful_shutdown(async move {
             tokio::select! {
                 _ = terminate.recv() => {}

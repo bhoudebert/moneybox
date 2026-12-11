@@ -9,8 +9,9 @@ remove it from the history.
 ## What this project reaches
 
 One API port (loopback by default) and PostgreSQL on a private Docker network; 80/443 with Caddy. No external
-service. Secrets: `infra/.env` (database password, setup token). Phones keep a bearer token in secure storage.
-Known gaps: no rate limit, no token rotation, no automated backup.
+service. Secrets: `infra/.env` (database password). Anyone can create a family
+(rate limited). Phones keep a bearer token in secure storage.
+Known gaps: rate limit shared by all clients, no token rotation, no automated backup.
 
 ## Reporting a vulnerability
 

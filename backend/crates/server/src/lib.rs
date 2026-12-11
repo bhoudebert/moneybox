@@ -1,7 +1,10 @@
 pub mod auth;
 mod error;
 pub mod family;
+mod limit;
 mod money;
+
+use std::time::Duration;
 
 use axum::Router;
 use axum::extract::{Request, State};
@@ -12,14 +15,25 @@ use axum::routing::{get, post};
 use sqlx::PgPool;
 
 use crate::error::{Result, invalid};
+use crate::limit::Limit;
 
 pub static MIGRATOR: sqlx::migrate::Migrator = sqlx::migrate!();
 
 #[derive(Clone)]
 pub struct App {
     pub db: PgPool,
-    /// Secret allowing the creation of a family. `None` disables it.
-    pub setup_token: Option<String>,
+    families: Limit,
+    redeems: Limit,
+}
+
+impl App {
+    pub fn new(db: PgPool) -> Self {
+        Self {
+            db,
+            families: Limit::new(30, Duration::from_secs(3600)),
+            redeems: Limit::new(30, Duration::from_secs(60)),
+        }
+    }
 }
 
 /// A required, trimmed, single-line label.

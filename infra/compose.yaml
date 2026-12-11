@@ -24,7 +24,6 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://moneybox:${POSTGRES_PASSWORD}@db/moneybox
-      SETUP_TOKEN: ${SETUP_TOKEN:-}
     ports:
       - "${API_BIND:-127.0.0.1:8080}:8080"
     depends_on:

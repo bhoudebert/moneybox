@@ -2,13 +2,13 @@
 
 use axum::Json;
 use axum::extract::{Path, State};
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::StatusCode;
 use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::auth::{Caller, hash, new_code, new_token, normalize_code};
-use crate::error::{Error, FORBIDDEN, NOT_FOUND, Result, UNAUTHORIZED, conflict, invalid};
+use crate::error::{Error, NOT_FOUND, Result, TOO_MANY, UNAUTHORIZED, conflict, invalid};
 use crate::{App, text};
 
 #[derive(Serialize)]
@@ -72,13 +72,10 @@ pub struct NewFamily {
 
 pub async fn create_family(
     State(app): State<App>,
-    headers: HeaderMap,
     Json(body): Json<NewFamily>,
 ) -> Result<(StatusCode, Json<Session>)> {
-    let given = headers.get("x-setup-token").and_then(|v| v.to_str().ok());
-    // Comparing digests leaks nothing useful through timing.
-    if app.setup_token.is_none() || given.map(hash) != app.setup_token.as_deref().map(hash) {
-        return Err(FORBIDDEN);
+    if !app.families.allow() {
+        return Err(TOO_MANY);
     }
     let family_name = text(&body.family_name, 50)?;
     let parent_name = text(&body.parent_name, 50)?;
@@ -124,6 +121,9 @@ pub async fn redeem(
     State(app): State<App>,
     Json(body): Json<Redeem>,
 ) -> Result<(StatusCode, Json<Session>)> {
+    if !app.redeems.allow() {
+        return Err(TOO_MANY);
+    }
     let device_name = text(&body.device_name, 50)?;
     let mut tx = app.db.begin().await?;
     // Deleting is what makes the code single-use, even for two simultaneous attempts.

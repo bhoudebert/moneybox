@@ -7,13 +7,8 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 
-const SETUP: &str = "test-setup-token-0123456789";
-
 fn app(db: PgPool) -> Router {
-    router(App {
-        db,
-        setup_token: Some(SETUP.into()),
-    })
+    router(App::new(db))
 }
 
 async fn send(
@@ -28,8 +23,7 @@ async fn send(
         .method(method)
         .uri(path)
         .header("content-type", "application/json")
-        .header("authorization", format!("Bearer {token}"))
-        .header("x-setup-token", SETUP);
+        .header("authorization", format!("Bearer {token}"));
     if !key.is_empty() {
         request = request.header("idempotency-key", key);
     }
@@ -293,4 +287,19 @@ async fn permissions_and_isolation(db: PgPool) {
     }
     let (status, _) = send(&app, "GET", "/v1/me", &f.child, "", Value::Null).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[sqlx::test]
+async fn guessing_codes_is_throttled(db: PgPool) {
+    let app = app(db);
+    let guess = json!({"code": "0000000000", "device_name": "x"});
+    let path = "/v1/invitations/redeem";
+    for _ in 0..30 {
+        let status = post(&app, path, "", "", guess.clone()).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+    assert_eq!(
+        post(&app, path, "", "", guess).await,
+        StatusCode::TOO_MANY_REQUESTS
+    );
 }

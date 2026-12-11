@@ -26,9 +26,10 @@ A member MUST NOT see or change another family's data, and a child MUST NOT see 
 - **WHEN** a wallet id of another family is requested
 - **THEN** the answer is "not found"
 
-### Requirement: Creating a family is restricted
-Creating a family SHALL require the server's setup token.
+### Requirement: Open creation, throttled
+Anyone SHALL be able to create a family on the shared server. Creating a family and redeeming a code MUST be rate
+limited.
 
-#### Scenario: No token configured
-- **WHEN** the server has no setup token
-- **THEN** no family can be created
+#### Scenario: Guessing codes
+- **WHEN** codes are tried faster than the limit
+- **THEN** the server answers "too many requests"
