@@ -303,3 +303,47 @@ async fn guessing_codes_is_throttled(db: PgPool) {
         StatusCode::TOO_MANY_REQUESTS
     );
 }
+
+#[sqlx::test]
+async fn renaming_and_removing(db: PgPool) {
+    let app = app(db);
+    let f = family(&app).await;
+    let other = family(&app).await;
+    credit(&app, &f, "credit-01", 1000).await;
+    let members = get(&app, "/v1/members", &f.parent).await;
+    let me = str_of(&members[0]["id"]);
+    let child = str_of(&members[1]["id"]);
+
+    let name = json!({"name": "The Martins"});
+    assert_eq!(
+        post(&app, "/v1/family", &f.child, "", name.clone()).await,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        post(&app, "/v1/family", &f.parent, "", name).await,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        get(&app, "/v1/family", &f.child).await["name"],
+        "The Martins"
+    );
+
+    let remove = |id: &str| format!("/v1/members/{id}/remove");
+    for (path, token, expected) in [
+        (remove(&me), &f.parent, StatusCode::CONFLICT),
+        (remove(&me), &f.child, StatusCode::FORBIDDEN),
+        (remove(&child), &other.parent, StatusCode::NOT_FOUND),
+        (remove(&child), &f.parent, StatusCode::NO_CONTENT),
+        (remove(&child), &f.parent, StatusCode::NOT_FOUND),
+    ] {
+        assert_eq!(post(&app, &path, token, "", Value::Null).await, expected);
+    }
+
+    let (status, _) = send(&app, "GET", "/v1/me", &f.child, "", Value::Null).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(get(&app, "/v1/wallets", &f.parent).await, json!([]));
+    assert_eq!(
+        credit(&app, &f, "credit-02", 5).await,
+        StatusCode::NOT_FOUND
+    );
+}

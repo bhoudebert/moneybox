@@ -165,7 +165,7 @@ pub async fn me(State(app): State<App>, caller: Caller) -> Result<Json<Member>> 
 pub async fn members(State(app): State<App>, caller: Caller) -> Result<Json<Vec<Member>>> {
     let rows: Vec<(Uuid, String, bool)> = sqlx::query_as(
         "SELECT id, name, role = 'parent' FROM members
-         WHERE family_id = $1 AND ($2 OR id = $3) ORDER BY created_at",
+         WHERE family_id = $1 AND removed_at IS NULL AND ($2 OR id = $3) ORDER BY created_at",
     )
     .bind(caller.family_id)
     .bind(caller.parent)
@@ -247,7 +247,8 @@ pub async fn invite(
     caller.require_parent()?;
     let mut tx = app.db.begin().await?;
     let (name, parent): (String, bool) = sqlx::query_as(
-        "SELECT name, role = 'parent' FROM members WHERE id = $1 AND family_id = $2",
+        "SELECT name, role = 'parent' FROM members
+         WHERE id = $1 AND family_id = $2 AND removed_at IS NULL",
     )
     .bind(member_id)
     .bind(caller.family_id)
@@ -270,13 +271,15 @@ pub struct Device {
     id: Uuid,
     name: String,
     member_name: String,
+    /// One of the caller's own phones.
+    mine: bool,
     current: bool,
 }
 
 pub async fn devices(State(app): State<App>, caller: Caller) -> Result<Json<Vec<Device>>> {
     caller.require_parent()?;
-    let rows: Vec<(Uuid, String, String)> = sqlx::query_as(
-        "SELECT d.id, d.name, m.name FROM devices d JOIN members m ON m.id = d.member_id
+    let rows: Vec<(Uuid, String, String, Uuid)> = sqlx::query_as(
+        "SELECT d.id, d.name, m.name, m.id FROM devices d JOIN members m ON m.id = d.member_id
          WHERE m.family_id = $1 AND d.revoked_at IS NULL ORDER BY d.created_at",
     )
     .bind(caller.family_id)
@@ -284,10 +287,11 @@ pub async fn devices(State(app): State<App>, caller: Caller) -> Result<Json<Vec<
     .await?;
     Ok(Json(
         rows.into_iter()
-            .map(|(id, name, member_name)| Device {
+            .map(|(id, name, member_name, member_id)| Device {
                 id,
                 name,
                 member_name,
+                mine: member_id == caller.member_id,
                 current: id == caller.device_id,
             })
             .collect(),
@@ -315,5 +319,78 @@ pub async fn revoke(
     if done.rows_affected() == 0 {
         return Err(NOT_FOUND);
     }
+    Ok(StatusCode::NO_CONTENT)
+}
+
+#[derive(Serialize, Deserialize)]
+pub struct Family {
+    name: String,
+}
+
+pub async fn show(State(app): State<App>, caller: Caller) -> Result<Json<Family>> {
+    let name = sqlx::query_scalar("SELECT name FROM families WHERE id = $1")
+        .bind(caller.family_id)
+        .fetch_one(&app.db)
+        .await?;
+    Ok(Json(Family { name }))
+}
+
+pub async fn rename(
+    State(app): State<App>,
+    caller: Caller,
+    Json(body): Json<Family>,
+) -> Result<StatusCode> {
+    caller.require_parent()?;
+    sqlx::query("UPDATE families SET name = $1 WHERE id = $2")
+        .bind(text(&body.name, 50)?)
+        .bind(caller.family_id)
+        .execute(&app.db)
+        .await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+/// Takes a person out of the family: no more access, wallet closed, history kept.
+pub async fn remove(
+    State(app): State<App>,
+    caller: Caller,
+    Path(member_id): Path<Uuid>,
+) -> Result<StatusCode> {
+    caller.require_parent()?;
+    if member_id == caller.member_id {
+        return Err(conflict("yourself"));
+    }
+    let mut tx = app.db.begin().await?;
+    // One removal at a time, so two parents cannot remove each other and leave nobody.
+    sqlx::query("SELECT 1 FROM families WHERE id = $1 FOR UPDATE")
+        .bind(caller.family_id)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query("SELECT 1 FROM members WHERE id = $1 AND removed_at IS NULL")
+        .bind(caller.member_id)
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(UNAUTHORIZED)?;
+    let removed = sqlx::query(
+        "UPDATE members SET removed_at = now()
+         WHERE id = $1 AND family_id = $2 AND removed_at IS NULL",
+    )
+    .bind(member_id)
+    .bind(caller.family_id)
+    .execute(&mut *tx)
+    .await?;
+    if removed.rows_affected() == 0 {
+        return Err(NOT_FOUND);
+    }
+    for statement in [
+        "UPDATE wallets SET closed_at = now() WHERE member_id = $1",
+        "UPDATE devices SET revoked_at = now() WHERE member_id = $1 AND revoked_at IS NULL",
+        "DELETE FROM invitations WHERE member_id = $1",
+    ] {
+        sqlx::query(statement)
+            .bind(member_id)
+            .execute(&mut *tx)
+            .await?;
+    }
+    tx.commit().await?;
     Ok(StatusCode::NO_CONTENT)
 }

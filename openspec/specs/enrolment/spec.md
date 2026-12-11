@@ -37,3 +37,22 @@ limited.
 #### Scenario: Guessing codes
 - **WHEN** codes are tried faster than the limit
 - **THEN** the server answers "too many requests"
+
+### Requirement: Removing a member
+A parent SHALL be able to remove another member, and MUST NOT be able to remove themselves. The removed member's
+phones lose access, their wallet is closed and its history is kept. The parent MUST be told what is still owed first.
+
+#### Scenario: Child with money left
+- **WHEN** a parent removes a child whose wallet is not empty
+- **THEN** the app states the amount owed and asks before removing
+
+#### Scenario: Last parent
+- **WHEN** a parent tries to remove themselves
+- **THEN** it is refused
+
+### Requirement: Family name
+Members SHALL see the family's name, and a parent SHALL be able to change it.
+
+#### Scenario: Child renames
+- **WHEN** a child tries to rename the family
+- **THEN** it is refused

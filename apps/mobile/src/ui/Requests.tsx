@@ -50,13 +50,14 @@ export function Requests({ items, onChange }: { items: Withdrawal[]; onChange: (
             {actionsFor(item.status, session.member.role).map((action) => {
               const run = () => void act(item.id, action);
               const pay = () =>
-                confirm(
-                  t("requests.paidConfirm", {
+                confirm({
+                  title: t("requests.paidConfirm", {
                     amount: formatAmount(item.amount),
                     name: item.name,
                   }),
-                  run,
-                );
+                  action: t("family.paidButton"),
+                  then: run,
+                });
               return (
                 <Button
                   key={action}

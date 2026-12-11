@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import type { Entry, Wallet, Withdrawal } from "../core/api.ts";
+import type { Entry, Family, Wallet, Withdrawal } from "../core/api.ts";
 import { getLanguage, t } from "../core/i18n.ts";
 import { formatAmount } from "../core/money.ts";
 import {
@@ -35,11 +35,12 @@ export function WalletScreen({ id, newKey, onBack }: Props) {
           api.get<Wallet[]>("/v1/wallets"),
           api.get<Entry[]>(`/v1/wallets/${id}/transactions`),
           api.get<Withdrawal[]>("/v1/withdrawals"),
+          api.get<Family>("/v1/family"),
         ]),
       [api, id],
     ),
   );
-  const [wallets = [], entries = [], requests = []] = data ?? [];
+  const [wallets = [], entries = [], requests = [], family] = data ?? [];
   const wallet = wallets.find((w) => w.id === id);
   const action = t(parent ? "wallet.add" : "wallet.ask");
 
@@ -64,6 +65,7 @@ export function WalletScreen({ id, newKey, onBack }: Props) {
         header={
           <>
             <TopBar onBack={onBack} />
+            {!parent && family && <Heading light>{family.name}</Heading>}
             <Body light>{parent ? wallet?.name : t("home.myMoney")}</Body>
             <Display light>{wallet ? formatAmount(wallet.balance) : " "}</Display>
             {wallet && wallet.reserved > 0 && (

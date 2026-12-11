@@ -73,7 +73,8 @@ fn idempotency_key(headers: &HeaderMap) -> Result<&str> {
 /// 404 both for an unknown wallet and for one the caller may not see.
 async fn check_wallet(db: &PgPool, caller: &Caller, wallet_id: Uuid) -> Result<()> {
     sqlx::query_scalar::<_, Uuid>(
-        "SELECT id FROM wallets WHERE id = $1 AND family_id = $2 AND ($3 OR member_id = $4)",
+        "SELECT id FROM wallets
+         WHERE id = $1 AND family_id = $2 AND closed_at IS NULL AND ($3 OR member_id = $4)",
     )
     .bind(wallet_id)
     .bind(caller.family_id)
@@ -89,7 +90,7 @@ pub async fn wallets(State(app): State<App>, caller: Caller) -> Result<Json<Vec<
     let rows: Vec<(Uuid, Uuid, String, i64, i64)> = sqlx::query_as(
         "SELECT w.id, m.id, m.name, w.balance, w.reserved
          FROM wallets w JOIN members m ON m.id = w.member_id
-         WHERE w.family_id = $1 AND ($2 OR m.id = $3) ORDER BY m.created_at",
+         WHERE w.family_id = $1 AND w.closed_at IS NULL AND ($2 OR m.id = $3) ORDER BY m.created_at",
     )
     .bind(caller.family_id)
     .bind(caller.parent)
@@ -168,11 +169,17 @@ async fn post(
         .await?;
         // The wallet is a debt: a credit of the account (negative) raises the child's balance.
         if account == Account::Wallet {
-            sqlx::query("UPDATE wallets SET balance = balance - $1 WHERE id = $2")
-                .bind(amount)
-                .bind(wallet_id)
-                .execute(&mut *db)
-                .await?;
+            // The predicate is re-checked after waiting on the row: nothing lands in a wallet just closed.
+            let updated = sqlx::query(
+                "UPDATE wallets SET balance = balance - $1 WHERE id = $2 AND closed_at IS NULL",
+            )
+            .bind(amount)
+            .bind(wallet_id)
+            .execute(&mut *db)
+            .await?;
+            if updated.rows_affected() == 0 {
+                return Err(NOT_FOUND);
+            }
         }
     }
     Ok(())
@@ -245,7 +252,7 @@ pub async fn withdrawals(State(app): State<App>, caller: Caller) -> Result<Json<
            FROM withdrawals r
            JOIN wallets w ON w.id = r.wallet_id
            JOIN members m ON m.id = w.member_id
-           WHERE r.family_id = $1 AND ($2 OR m.id = $3)
+           WHERE r.family_id = $1 AND w.closed_at IS NULL AND ($2 OR m.id = $3)
            ORDER BY r.status IN ('requested', 'approved') DESC, r.created_at DESC LIMIT 100"#,
     )
     .bind(caller.family_id)
@@ -331,7 +338,7 @@ pub async fn act(
         sqlx::query_as(
             "SELECT r.wallet_id, r.amount, r.note, r.status, w.member_id
              FROM withdrawals r JOIN wallets w ON w.id = r.wallet_id
-             WHERE r.id = $1 AND r.family_id = $2 FOR UPDATE OF r",
+             WHERE r.id = $1 AND r.family_id = $2 AND w.closed_at IS NULL FOR UPDATE OF r",
         )
         .bind(id)
         .bind(caller.family_id)

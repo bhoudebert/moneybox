@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { StyleSheet, View } from "react-native";
-import type { Wallet, Withdrawal } from "../core/api.ts";
+import type { Family, Wallet, Withdrawal } from "../core/api.ts";
 import { t } from "../core/i18n.ts";
 import { formatAmount } from "../core/money.ts";
 import {
@@ -54,11 +54,15 @@ function ParentHome({ openWallet, openFamily }: Props) {
   const { data, error, loading, reload } = useLoad(
     useCallback(
       () =>
-        Promise.all([api.get<Wallet[]>("/v1/wallets"), api.get<Withdrawal[]>("/v1/withdrawals")]),
+        Promise.all([
+          api.get<Wallet[]>("/v1/wallets"),
+          api.get<Withdrawal[]>("/v1/withdrawals"),
+          api.get<Family>("/v1/family"),
+        ]),
       [api],
     ),
   );
-  const [wallets = [], requests = []] = data ?? [];
+  const [wallets = [], requests = [], family] = data ?? [];
   const owed = wallets.reduce((sum, w) => sum + w.balance, 0);
 
   return (
@@ -72,7 +76,8 @@ function ParentHome({ openWallet, openFamily }: Props) {
               <IconButton onPlum icon="people" label={t("home.family")} onPress={openFamily} />
             }
           />
-          <Heading light>{t("home.hello", { name: session.member.name })}</Heading>
+          <Heading light>{family?.name ?? " "}</Heading>
+          <Body light>{t("home.hello", { name: session.member.name })}</Body>
           <Body light>{t("home.owed")}</Body>
           <Display light>{data ? formatAmount(owed) : " "}</Display>
         </>

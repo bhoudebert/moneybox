@@ -1,8 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { StatusBar } from "expo-status-bar";
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import {
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -118,7 +117,7 @@ export function Field({ label, style, ...input }: TextInputProps & { label: stri
   );
 }
 
-type Tone = "gold" | "plum" | "soft" | "ghost";
+type Tone = "gold" | "plum" | "soft" | "ghost" | "danger";
 
 export function Button(props: {
   label: string;
@@ -128,7 +127,13 @@ export function Button(props: {
   disabled?: boolean;
 }) {
   const tone = props.tone ?? "plum";
-  const fg = { gold: color.plum, plum: color.white, soft: color.plum, ghost: color.white }[tone];
+  const fg = {
+    gold: color.plum,
+    plum: color.white,
+    soft: color.plum,
+    ghost: color.white,
+    danger: color.white,
+  }[tone];
   return (
     <Pressable
       accessibilityRole="button"
@@ -245,11 +250,55 @@ export function Sheet(props: {
   );
 }
 
-export function confirm(title: string, then: () => void) {
-  Alert.alert(title, undefined, [
-    { text: t("common.back"), style: "cancel" },
-    { text: t("common.confirm"), onPress: then },
-  ]);
+type Question = {
+  title: string;
+  detail?: string;
+  /** The verb on the button that goes ahead. */
+  action: string;
+  danger?: boolean;
+  then: () => void;
+};
+
+let show: (question: Question) => void = () => {};
+
+/** Asks before doing something hard to undo, in the app's own dialog. */
+export const confirm = (question: Question) => show(question);
+
+/** Mounted once; `confirm` talks to it. */
+export function ConfirmHost() {
+  const [question, setQuestion] = useState<Question>();
+  useEffect(() => {
+    show = setQuestion;
+  }, []);
+  const close = () => setQuestion(undefined);
+  return (
+    <Modal
+      visible={!!question}
+      transparent
+      animationType="fade"
+      onRequestClose={close}
+      statusBarTranslucent
+      navigationBarTranslucent
+    >
+      <View style={styles.center}>
+        <View style={styles.dialog} accessibilityViewIsModal>
+          <Heading>{question?.title}</Heading>
+          {question?.detail ? <Body>{question.detail}</Body> : null}
+          <View style={styles.choices}>
+            <Button
+              tone={question?.danger ? "danger" : "plum"}
+              label={question?.action ?? ""}
+              onPress={() => {
+                close();
+                question?.then();
+              }}
+            />
+            <Button tone="soft" label={t("common.back")} onPress={close} />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -312,6 +361,7 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontFamily: font.title, fontSize: 17 },
   gold: { backgroundColor: color.gold },
+  danger: { backgroundColor: color.coral },
   plum: { backgroundColor: color.plum },
   soft: { backgroundColor: "#ECE9F5" },
   ghost: { borderWidth: 2, borderColor: color.plumSoft },
@@ -337,6 +387,14 @@ const styles = StyleSheet.create({
   rowText: { flex: 1 },
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(30,21,51,0.55)" },
   dismiss: { flex: 1 },
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    padding: 24,
+    backgroundColor: "rgba(30,21,51,0.55)",
+  },
+  dialog: { backgroundColor: color.paper, borderRadius: 28, padding: 24, gap: 12 },
+  choices: { gap: 10, marginTop: 8 },
   sheet: {
     backgroundColor: color.paper,
     borderTopLeftRadius: 28,

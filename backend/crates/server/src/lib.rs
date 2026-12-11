@@ -80,6 +80,8 @@ pub fn router(app: App) -> Router {
         .route("/v1/me", get(family::me))
         .route("/v1/members", get(family::members).post(family::add_member))
         .route("/v1/members/{id}/invitations", post(family::invite))
+        .route("/v1/members/{id}/remove", post(family::remove))
+        .route("/v1/family", get(family::show).post(family::rename))
         .route("/v1/devices", get(family::devices))
         .route("/v1/devices/{id}/revoke", post(family::revoke))
         .route("/v1/wallets", get(money::wallets))

@@ -69,7 +69,7 @@ impl FromRequestParts<App> for Caller {
         let row: Option<(Uuid, Uuid, Uuid, bool)> = sqlx::query_as(
             "SELECT m.id, m.family_id, d.id, m.role = 'parent'
              FROM devices d JOIN members m ON m.id = d.member_id
-             WHERE d.token_hash = $1 AND d.revoked_at IS NULL",
+             WHERE d.token_hash = $1 AND d.revoked_at IS NULL AND m.removed_at IS NULL",
         )
         .bind(hash(token))
         .fetch_optional(&app.db)

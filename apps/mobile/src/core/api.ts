@@ -28,7 +28,14 @@ export type Withdrawal = {
   status: Status;
   created_at: string;
 };
-export type Device = { id: string; name: string; member_name: string; current: boolean };
+export type Device = {
+  id: string;
+  name: string;
+  member_name: string;
+  mine: boolean;
+  current: boolean;
+};
+export type Family = { name: string };
 export type Session = { token: string; member: Member };
 
 export class ApiError extends Error {

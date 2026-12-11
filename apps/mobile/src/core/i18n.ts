@@ -8,6 +8,7 @@ const en = {
   "error.invalid_text": "This name is empty or too long.",
   "error.invalid_state": "This request was already handled.",
   "error.current_device": "You can’t remove the phone you’re holding.",
+  "error.yourself": "You can’t remove yourself. Ask another parent.",
   "error.too_many_requests": "Too many attempts. Wait a minute and try again.",
   "error.unknown": "Something went wrong. Try again.",
   "status.requested": "Waiting",
@@ -78,6 +79,20 @@ const en = {
   "scan.wrong": "This isn’t a Moneybox code.",
   "scan.denied": "Allow the camera in the phone’s settings, or type the code instead.",
   "family.qr": "QR code for {name}",
+  "family.you": "You",
+  "family.rename": "Rename the family",
+  "family.save": "Save",
+  "family.myCode": "Code for your other phone",
+  "family.addPhone": "Add another of your phones",
+  "family.myPhone": "Your other phone",
+  "family.theirPhone": "{name}’s phone",
+  "family.remove": "Remove {name} from the family",
+  "family.removeConfirm": "Remove {name}?",
+  "family.removeDetail": "Their phones are signed out. The history is kept.",
+  "family.removeOwed":
+    "You still owe {name} {amount}. Their moneybox will be closed and their phones signed out.",
+  "family.removeButton": "Remove",
+  "family.paidButton": "Yes, paid",
 };
 
 export type Key = keyof typeof en;
@@ -93,6 +108,7 @@ const fr: Record<Key, string> = {
   "error.invalid_text": "Ce nom est vide ou trop long.",
   "error.invalid_state": "Cette demande a déjà été traitée.",
   "error.current_device": "Tu ne peux pas retirer le téléphone que tu tiens.",
+  "error.yourself": "Tu ne peux pas te retirer toi-même. Demande à un autre parent.",
   "error.too_many_requests": "Trop d’essais. Attends une minute et réessaie.",
   "error.unknown": "Quelque chose n’a pas marché. Réessaie.",
   "status.requested": "En attente",
@@ -163,6 +179,20 @@ const fr: Record<Key, string> = {
   "scan.wrong": "Ce n’est pas un code Moneybox.",
   "scan.denied": "Autorise l’appareil photo dans les réglages du téléphone, ou saisis le code.",
   "family.qr": "QR code pour {name}",
+  "family.you": "Toi",
+  "family.rename": "Renommer la famille",
+  "family.save": "Enregistrer",
+  "family.myCode": "Code pour ton autre téléphone",
+  "family.addPhone": "Ajouter un autre de tes téléphones",
+  "family.myPhone": "Ton autre téléphone",
+  "family.theirPhone": "Téléphone de {name}",
+  "family.remove": "Retirer {name} de la famille",
+  "family.removeConfirm": "Retirer {name} ?",
+  "family.removeDetail": "Ses téléphones sont déconnectés. L’historique est conservé.",
+  "family.removeOwed":
+    "Tu dois encore {amount} à {name}. Sa tirelire sera fermée et ses téléphones déconnectés.",
+  "family.removeButton": "Retirer",
+  "family.paidButton": "Oui, payé",
 };
 
 const TABLES = { en, fr };

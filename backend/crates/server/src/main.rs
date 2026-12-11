@@ -40,7 +40,8 @@ async fn main() -> Result<(), Failure> {
         ["members"] => {
             let rows: Vec<(String, String, String, String)> = sqlx::query_as(
                 "SELECT m.id::text, f.name, m.name, m.role FROM members m
-                 JOIN families f ON f.id = m.family_id ORDER BY f.name, m.created_at",
+                 JOIN families f ON f.id = m.family_id
+                 WHERE m.removed_at IS NULL ORDER BY f.name, m.created_at",
             )
             .fetch_all(&db)
             .await?;

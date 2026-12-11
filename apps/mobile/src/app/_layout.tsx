@@ -8,6 +8,7 @@ import * as SecureStore from "expo-secure-store";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "../core/api.ts";
 import { languageOfLocale, setLanguage } from "../core/i18n.ts";
+import { ConfirmHost } from "../ui/kit.tsx";
 import { SessionProvider, makeApi } from "../ui/session.tsx";
 import { color } from "../ui/theme.ts";
 import { Welcome } from "../ui/Welcome.tsx";
@@ -56,6 +57,7 @@ export default function Layout() {
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.paper } }}
       />
+      <ConfirmHost />
     </SessionProvider>
   );
 }
