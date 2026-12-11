@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import * as SecureStore from "expo-secure-store";
+import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Session } from "../core/api.ts";
@@ -33,6 +34,7 @@ export default function Layout() {
   if (!value) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: "#f3f5f4" }}>
+        <StatusBar style="dark" />
         <Welcome
           onSession={(next) => {
             void SecureStore.setItemAsync(KEY, JSON.stringify(next)).then(() => setSession(next));
@@ -43,6 +45,7 @@ export default function Layout() {
   }
   return (
     <SessionProvider value={value}>
+      <StatusBar style="dark" />
       <Stack screenOptions={{ contentStyle: { backgroundColor: "#f3f5f4" } }}>
         <Stack.Screen name="index" options={{ title: "Moneybox" }} />
         <Stack.Screen name="family" options={{ title: t("home.family") }} />
